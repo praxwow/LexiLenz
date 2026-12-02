@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LexiLenz Settings</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body data-theme="dark">
+  <header class="topbar">
+    <div class="brand">
+      <img src="../icons/icon48.png" alt="" width="34" height="34" />
+      <div class="brand-copy">
+        <h1>LexiLenz</h1>
+        <p id="ver">Version 1.0 · Managed Model Library</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="languageManagerToggle" class="language-manager-trigger" type="button" aria-label="Open Language Manager" title="Language Manager" aria-expanded="false" aria-controls="languageManagerPanel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+      </button>
+      <a class="kofi-link" href="https://ko-fi.com/praxwow" target="_blank" rel="noopener noreferrer"
+         aria-label="Buy LexiLenz a coffee on Ko-fi" title="Buy me a coffee">
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4c4 5-4 7 0 12"/><path d="M24 2c4 5-4 8 0 13"/><path d="M32 4c4 5-4 7 0 12"/>
+            <path d="M9 19c0-2 4-3 15-3s15 1 15 3-4 4-15 4-15-2-15-4Z"/>
+            <path d="M10 21v10c0 7 5 11 14 11s14-4 14-11V21"/>
+            <path d="M38 23h2a5 5 0 0 1 0 10h-4"/>
+            <path d="M8 43h32"/>
+            <path d="M24 34c-5-3-6-5-4.5-7 1.2-1.5 3.4-1.1 4.5.4 1.4-1.8 4.2-1.8 5.1.1 1.1 2.1-.8 4.1-5.1 6.5Z"/>
+          </g>
+        </svg>
+        <span class="sr-only">Buy me a coffee</span>
+      </a>
+      <label class="theme-control" title="Toggle light or dark theme">
+        <span class="sr-only">Dark theme</span>
+        <input type="checkbox" id="themeToggle" aria-label="Dark theme" />
+        <span class="theme-track"><span class="theme-knob"></span></span>
+      </label>
+    </div>
+  </header>
+
+  <section id="languageManagerPanel" class="language-manager-panel" aria-label="Language Manager" hidden>
+    <div class="manager-heading">
+      <div>
+        <h2>Language Manager</h2>
+        <p id="modelStorageText">Install a language once and LexiLenz reads it without internet.</p>
+      </div>
+      <button id="closeLanguageManager" class="manager-close" type="button" aria-label="Close Language Manager">×</button>
+    </div>
+
+    <p id="managerNotice" class="manager-status" role="status" hidden></p>
+    <div id="modelLibraryList" class="model-library-list" aria-live="polite"><p class="manager-status">Loading languages…</p></div>
+
+    <details class="manager-card" id="apiKeyCard">
+      <summary><span class="manager-card-copy"><strong>Online OCR · OCR.space</strong><small>Optional API key for scripts without an offline pack</small></span><span class="manager-chevron">⌄</span></summary>
+      <div class="manager-card-body">
+        <div id="keyRow" class="key-panel">
+          <label class="field-label" for="ocrSpaceKey">API key</label>
+          <input type="password" id="ocrSpaceKey" placeholder="Paste your API key" spellcheck="false" autocomplete="off" />
+          <div class="action-row">
+            <button id="getKey" class="btn btn-secondary" type="button">Get a free key <span aria-hidden="true">↗</span></button>
+            <button id="testKey" class="btn btn-primary" type="button">Test</button>
+            <span id="testOut" class="testout" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <p class="manager-note">Stored only in this browser's extension storage (not encrypted). Usage and any charges follow your OCR.space account.</p>
+      </div>
+    </details>
+
+    <details class="manager-card" id="backupCard">
+      <summary><span class="manager-card-copy"><strong>Backup &amp; restore</strong><small>Move a pack to another computer without downloading it</small></span><span class="manager-chevron">⌄</span></summary>
+      <div class="manager-card-body">
+        <div class="backup-row">
+          <select id="backupPackSelect" aria-label="Language pack to back up"><option value="">No packs installed yet</option></select>
+          <button id="backupPackButton" class="model-action" type="button" disabled>Save backup</button>
+        </div>
+        <label class="manager-file-label" for="restoreModelFile">Restore from a .pixpack file</label>
+        <input id="restoreModelFile" type="file" accept=".pixpack,.json,application/json" />
+        <p id="restoreModelStatus" class="manager-status" role="status" hidden></p>
+      </div>
+    </details>
+  </section>
+
+  <main>
+    <section class="card shortcut-card">
+      <div class="compact-heading">
+        <h2>Keyboard shortcut</h2>
+        <div class="info-wrap">
+          <button class="info-btn" type="button" aria-label="About keyboard shortcut" aria-expanded="false" aria-controls="shortcutInfo">i</button>
+          <div class="info-popover" id="shortcutInfo" role="tooltip" hidden>This is LexiLenz’s own shortcut. It works on supported webpages, including while you type in a page. It does not change Chrome’s browser shortcuts.</div>
+        </div>
+      </div>
+      <div class="shortcut-line compact-shortcut-line app-shortcut-line">
+        <strong>Snip &amp; read</strong>
+        <span id="shortcutValue" class="shortcut-value" aria-live="polite">Alt+Shift+A</span>
+        <button id="changeShortcut" class="btn btn-change" type="button" aria-describedby="shortcutHint">Change</button>
+      </div>
+      <p id="shortcutHint" class="shortcut-hint" hidden>Press a key combination now. Esc cancels.</p>
+    </section>
+
+    <section class="card preferences-card">
+      <div class="preferences-inline">
+        <div class="preference-grid">
+          <div class="field-group">
+            <div class="field-head"><label class="field-label" for="searchEngine">Search with</label></div>
+            <select id="searchEngine">
+              <option value="google">Google</option><option value="bing">Bing</option>
+              <option value="duckduckgo">DuckDuckGo</option><option value="youtube">YouTube</option><option value="wikipedia">Wikipedia</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-head"><label class="field-label" for="targetLang">Translate to</label><div class="info-wrap"><button class="info-btn" type="button" aria-label="About translation language" aria-expanded="false" aria-controls="targetLangInfo">i</button><div class="info-popover" id="targetLangInfo" role="tooltip" hidden>New translations and word meanings use this target language.</div></div></div>
+            <select id="targetLang"></select>
+          </div>
+        </div>
+        <div class="setting-list compact-setting-list">
+          <div class="setting-row">
+            <span class="setting-title-line"><strong>Auto-copy recognized text</strong><span class="info-wrap"><button class="info-btn" type="button" aria-label="About auto-copy" aria-expanded="false" aria-controls="autoCopyInfo">i</button><span class="info-popover" id="autoCopyInfo" role="tooltip" hidden>Copy OCR results to your clipboard automatically after recognition.</span></span></span>
+            <label class="switch"><input type="checkbox" id="autoCopy" aria-label="Auto-copy recognized text" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+          </div>
+          <div class="setting-row">
+            <span class="setting-title-line"><strong>Translate selected page text</strong><span class="info-wrap"><button class="info-btn" type="button" aria-label="About page text translation" aria-expanded="false" aria-controls="selTranslateInfo">i</button><span class="info-popover" id="selTranslateInfo" role="tooltip" hidden>Show a translation popup when you highlight text on a webpage.</span></span></span>
+            <label class="switch"><input type="checkbox" id="selTranslate" aria-label="Translate selected page text" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+          </div>
+        </div>
+      <div class="online-setting compact-online-setting">
+        <div class="setting-title-line">
+          <strong>Online services</strong>
+          <div class="info-wrap">
+            <button class="info-btn" type="button" aria-label="About online services and privacy" aria-expanded="false" aria-controls="onlineDisclosure">i</button>
+            <div id="onlineDisclosure" class="info-popover info-popover-wide" role="tooltip" hidden>
+              <strong>What this allows</strong>
+              <p id="onlineDisclosureText">Recognized or highlighted text may be sent to translation providers. When local OCR is uncertain or the selected script has no verified offline model, images may be sent to OCR.space Engine 3. Cloud OCR sends images directly. Meaning lookups use the selected target language. You can turn online services off at any time.</p>
+            </div>
+          </div>
+        </div>
+        <span id="onlineState" class="online-state">On · automatic features active</span>
+        <label class="switch" title="Enable or disable online services">
+          <input type="checkbox" id="onlineServices" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+      </div>
+    </section>
+
+    <section class="card writing-assist-card">
+      <div class="compact-heading">
+        <h2>Writing assist</h2>
+        <div class="info-wrap">
+          <button class="info-btn" type="button" aria-label="About Writing assist" aria-expanded="false" aria-controls="writingAssistInfo">i</button>
+          <div class="info-popover info-popover-wide" id="writingAssistInfo" role="tooltip" hidden>
+            <strong>Local writing help</strong>
+            <p>Checks words in normal text fields, text areas, rich-text editors and the LexiLenz OCR card. Suggestions, completions and corrections use a bundled English dictionary, so your typed text never leaves this device. Passwords, email, payment, one-time-code and other sensitive fields are skipped. Autocorrect only fixes a small list of unambiguous common typos.</p>
+          </div>
+        </div>
+        <label class="switch writing-assist-master" title="Enable or disable Writing assist">
+          <input type="checkbox" id="spellAssist" aria-label="Enable Writing assist" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+      <p class="inline-note compact-note writing-assist-note">Offline English spelling and word suggestions while you type. Nothing you type leaves this device.</p>
+      <div id="writingAssistOptions" class="setting-list compact-setting-list writing-assist-options">
+        <div class="setting-row">
+          <span class="setting-title-line"><strong>Spelling suggestions</strong></span>
+          <label class="switch"><input type="checkbox" id="spellSuggest" aria-label="Spelling suggestions" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+        </div>
+        <div class="setting-row">
+          <span class="setting-title-line"><strong>Correct common typos</strong></span>
+          <label class="switch"><input type="checkbox" id="spellAutoCorrect" aria-label="Correct common typos" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+        </div>
+        <div class="setting-row">
+          <span class="setting-title-line"><strong>Word completions</strong></span>
+          <label class="switch"><input type="checkbox" id="spellAutoComplete" aria-label="Word completions" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+        </div>
+      </div>
+      <div class="writing-assist-language"><span>Dictionary</span><strong>English (US)</strong><span class="writing-assist-offline">Bundled · offline</span></div>
+    </section>
+
+    <section class="card recognition-card">
+      <div class="compact-heading">
+        <h2>Recognition</h2>
+        <div class="info-wrap">
+          <button class="info-btn" type="button" aria-label="About OCR engines" aria-expanded="false" aria-controls="engineInfo">i</button>
+          <div class="info-popover" id="engineInfo" role="tooltip" hidden>Auto tries compatible local OCR first. If recognition is uncertain or the script has no verified offline model, LexiLenz can use OCR.space Engine 3 when Online services and your API key are enabled.</div>
+        </div>
+      </div>
+
+      <div class="engine-options compact-engine-options">
+        <label class="engine-option">
+          <input type="radio" name="engine" value="ppocr" />
+          <span class="radio-mark"></span>
+          <span class="engine-copy"><strong>PP-OCR AI</strong><small>Offline</small></span>
+        </label>
+        <label class="engine-option">
+          <input type="radio" name="engine" value="ocrspace" />
+          <span class="radio-mark"></span>
+          <span class="engine-copy"><strong>OCR.space API</strong><small>Online</small></span>
+        </label>
+        <label class="engine-option">
+          <input type="radio" name="engine" value="auto" />
+          <span class="radio-mark"></span>
+          <span class="engine-copy"><strong>Auto (recommended)</strong><small>Offline first · online fallback</small></span>
+        </label>
+      </div>
+
+      <div class="language-pack-panel compact-language-panel">
+        <div class="field-head">
+          <label class="field-label" for="ocrLanguage">OCR language</label>
+          <div class="info-wrap">
+            <button class="info-btn" type="button" aria-label="About OCR language detection" aria-expanded="false" aria-controls="languageInfo">i</button>
+            <div class="info-popover" id="languageInfo" role="tooltip" hidden>Auto-detect reads offline with the Chinese · English · Japanese starter pack. Other scripts are sent to OCR.space when Online services and an API key are set. To read another script offline, choose it here and install its pack.</div>
+          </div>
+          <button class="text-action field-head-action" type="button" data-open-manager="languages">Manage languages</button>
+        </div>
+        <select id="ocrLanguage">
+          <option value="auto">Auto-detect (recommended)</option>
+          <optgroup label="Indian languages · offline packs">
+            <option value="hi">Hindi</option><option value="mr">Marathi</option><option value="ne">Nepali</option>
+            <option value="sa">Sanskrit</option><option value="mai">Maithili</option><option value="gom">Konkani</option>
+            <option value="ur">Urdu</option><option value="sd">Sindhi</option><option value="ar">Arabic</option><option value="fa">Persian</option><option value="ps">Pashto</option><option value="ta">Tamil</option><option value="te">Telugu</option>
+          </optgroup>
+          <optgroup label="Indian languages · online auto-detect fallback">
+            <option value="as">Assamese</option><option value="bn">Bengali</option><option value="brx">Bodo</option>
+            <option value="doi">Dogri</option><option value="gu">Gujarati</option><option value="kn">Kannada</option>
+            <option value="ks">Kashmiri</option><option value="ml">Malayalam</option><option value="mni">Manipuri / Meitei</option>
+            <option value="or">Odia</option><option value="pa">Punjabi</option><option value="sat">Santali</option>
+          </optgroup>
+          <optgroup label="Other language families · offline packs">
+            <option value="en">English</option><option value="ug">Uyghur</option><option value="ku">Kurdish</option><option value="fr">French / Latin-script languages</option><option value="de">German</option><option value="es">Spanish</option><option value="pt">Portuguese</option><option value="it">Italian</option><option value="tr">Turkish</option><option value="id">Indonesian</option><option value="vi">Vietnamese</option>
+            <option value="ru">Russian / East Slavic</option><option value="uk">Ukrainian</option><option value="be">Belarusian</option><option value="bg">Other Cyrillic</option><option value="sr">Serbian (Cyrillic)</option><option value="kk">Kazakh</option><option value="ko">Korean</option><option value="th">Thai</option><option value="el">Greek</option>
+            <option value="ja">Japanese</option><option value="zh-CN">Chinese (Simplified)</option><option value="zh-TW">Chinese (Traditional)</option>
+          </optgroup>
+          <optgroup label="Other languages · online auto-detect fallback">
+            <option value="online-auto">Other / mixed scripts</option>
+          </optgroup>
+        </select>
+        <div class="language-pack-actions compact-language-actions">
+          <button id="downloadModel" class="btn btn-secondary" type="button" hidden>Install offline pack</button>
+          <span id="modelPackStatus" class="inline-note" role="status" aria-live="polite">Checking offline pack…</span>
+          <button id="modelPackApiLink" class="text-action" type="button" data-open-manager="api" hidden>Set up OCR.space</button>
+        </div>
+      </div>
+
+      <p id="ppocrNote" class="inline-note compact-note" hidden>Offline only: install the pack for your language before capturing.</p>
+      <p id="onlineEngineNote" class="inline-note compact-note" hidden>Cloud OCR sends the selected image to OCR.space. <button class="text-action" type="button" data-open-manager="api">API key</button></p>
+
+    </section>
+
+
+  </main>
+
+  <footer class="footer"><a href="../PRIVACY_POLICY.html" target="_blank" rel="noopener">Privacy policy</a><span>LexiLenz · Version 1.0</span></footer>
+  <script src="popup.js"></script>
+</body>
+</html>

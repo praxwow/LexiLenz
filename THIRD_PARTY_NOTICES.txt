@@ -1,0 +1,78 @@
+# LexiLenz 1.0 — third-party software and model notices
+
+The following components are bundled in LexiLenz. Their licenses apply to the corresponding components, not to LexiLenz's original extension code.
+
+| Component | Bundled files | Version / license | Attribution and source |
+|---|---|---|---|
+| PaddleOCR.js inference runtime | `vendor/paddleocr/index.mjs` | MIT; version is not embedded in the bundle | Copyright (c) x3zvawq. https://github.com/x3zvawq/paddleocr.js (upstream package metadata currently reports 1.2.1) |
+| ONNX Runtime Web | `vendor/ort/ort.wasm.bundle.min.mjs`, `vendor/ort/ort-wasm-simd-threaded.mjs`, `vendor/ort/ort-wasm-simd-threaded.wasm` | 1.22.0, MIT | Copyright (c) Microsoft Corporation. https://github.com/microsoft/onnxruntime |
+| PP-OCRv5 mobile text detection model | `vendor/models/PP-OCRv5_mobile_det_infer.onnx` | Apache-2.0 | Copyright (c) PaddlePaddle Authors. https://github.com/PaddlePaddle/PaddleOCR |
+| Typo.js spell checker | `vendor/spell/typo.js` | 2.0.0, BSD-3-Clause | Copyright (c) 2011 Christopher Finke. https://github.com/cfinke/Typo.js |
+| English Hunspell dictionary (en_US) | `vendor/spell/en_US.aff`, `vendor/spell/en_US.dic` | dictionary-en 4.0.0, MIT AND BSD (SCOWL) | Copyright 2000-2018 Kevin Atkinson and SCOWL contributors; includes Ispell-derived material. https://github.com/wooorm/dictionaries/tree/main/dictionaries/en |
+
+## License files
+
+- `LICENSES/MIT-PaddleOCR-js.txt` applies to the PaddleOCR.js inference runtime.
+- `LICENSES/MIT-ONNX-Runtime.txt` applies to ONNX Runtime Web.
+- `LICENSES/Apache-2.0.txt` contains the Apache License 2.0 text applicable to the PP-OCRv5 model assets.
+- `LICENSES/BSD-3-Clause-Typo.js.txt` applies to Typo.js.
+- `LICENSES/SCOWL-en_US.txt` contains the SCOWL/en_US dictionary notices and licence terms.
+
+The PaddleOCR project identifies Apache License 2.0 for its project and model family. The separate `paddleocr` JavaScript package identifies MIT and its upstream package metadata names `x3zvawq` as author. The bundled ONNX Runtime Web source header identifies version 1.22.0.
+
+The SHA-256 value recorded below for the bundled detection ONNX file matches the corresponding file in the `x3zvawq/paddleocr-js-onnx` Hugging Face repository under `ppocr_v5_mobile` (repository commit `51c2133`). Recognition models and dictionaries are no longer bundled; the Chinese/English/Japanese starter recognizer is downloaded on demand into the user's local model store. The PaddleOCR.js runtime version is not embedded in the bundled file, so retain the original source/package lock if you need an exact package-version record. This notice is a release aid, not a formal legal opinion.
+
+Model bundle source: https://huggingface.co/x3zvawq/paddleocr-js-onnx/tree/51c2133/ppocr_v5_mobile
+Upstream model project: https://github.com/PaddlePaddle/PaddleOCR
+
+## Bundled asset SHA-256 values
+
+These hashes identify the exact assets in this LexiLenz package:
+
+```text
+PP-OCRv5_mobile_det_infer.onnx  4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae
+paddleocr/index.mjs            5a998eee078ddd045d2efcd68cfaae8c21422f6337985465686a24007fbf3565
+ort.wasm.bundle.min.mjs         e53392ea5f0e654acf1866c16564b340661ed5d238f692c3c2bd40b940f924a2
+spell/typo.js                   309bc65ea508c7187fbf26338a09dfb39592819ffc405f776f55f452e42d2c23
+spell/en_US.aff                 8ae1f19d4840d957728ad90555d5a8dff6cc5c046279c95ff0c00fc0a0136c7b
+spell/en_US.dic                 f0b1a234bd178bdd01875b2a392a9647f888b8fe879f79c52aae62c2759b3647
+fonts/manrope-latin.woff2       ec77738d9e8ae43b942aad4d6f555ddac5cc5476bb982d7efdcabccf20ca7c6e
+```
+
+
+## Manrope typeface
+
+The settings popup and the on-page Writing assist overlay use the Manrope sans-serif typeface, designed by Mikhail Sharanda. Manrope is distributed under the SIL Open Font License 1.1 (OFL). The WOFF2 font file is bundled in this ZIP at `vendor/fonts/manrope-latin.woff2` and is loaded locally; no font request is made to Google or any other server.
+
+- Google Fonts family: https://fonts.google.com/specimen/Manrope
+- License: https://openfontlicense.org/
+- Copyright: Copyright 2019 The Manrope Project Authors.
+
+
+## Writing assist: Typo.js and en_US dictionary
+
+LexiLenz Writing Assist bundles the Typo.js 2.0.0 spell-checking engine and the en_US Hunspell dictionary from `dictionary-en` 4.0.0. Both files are packaged inside the extension and loaded only when an eligible text field is focused. Spelling checks, suggestions, word completions and conservative typo corrections happen locally in the page; LexiLenz does not send the field contents to a server for this feature. The feature skips sensitive fields such as passwords, email, payment and one-time-code inputs. Users can disable the feature or its individual suggestion, correction and completion options in LexiLenz settings.
+
+- Typo.js source: https://github.com/cfinke/Typo.js
+- Typo.js licence: BSD-3-Clause (see `LICENSES/BSD-3-Clause-Typo.js.txt`).
+- Dictionary package source: https://github.com/wooorm/dictionaries/tree/main/dictionaries/en
+- Dictionary version: `dictionary-en` 4.0.0, derived from SCOWL (version 2020.12.07).
+- Dictionary licence: MIT AND BSD; see `LICENSES/SCOWL-en_US.txt` for the complete SCOWL and Ispell notices.
+
+
+## Optional downloadable multilingual model packs in LexiLenz 1.0
+
+In LexiLenz 1.0, additional PP-OCRv5 mobile recognition ONNX files and matching character dictionaries are available for download on demand from the Hugging Face repository `OllmOne/PP-OCRv5`, pinned to repository revision `c829ee2`. The repository identifies the model bundle as Apache-2.0. These are ONNX conversions of PaddleOCR model weights; the upstream model family is maintained by PaddlePaddle Authors. LexiLenz downloads only the selected model and dictionary, caches them in the browser's IndexedDB, and does not send captured images as part of the model download.
+
+Repository: https://huggingface.co/OllmOne/PP-OCRv5/tree/c829ee2
+Upstream project: https://github.com/PaddlePaddle/PaddleOCR
+License: Apache License 2.0 (see `LICENSES/Apache-2.0.txt`).
+
+Available optional packs in this build: Arabic, Cyrillic, Devanagari, Greek, English, East Slavic, Korean, Latin-script, Tamil, Telugu and Thai. All recognition packs, including the starter model for Chinese (Simplified and Traditional), English and Japanese, are now optional downloads stored in the extension's IndexedDB model library. The starter model is fetched from `x3zvawq/paddleocr-js-onnx` at pinned revision `51c2133`; its recognition ONNX SHA-256 is `86b1f8bffa31748e0d6364a98af983bbd33b92523141d4a02fa587b4b66b54af`, and its dictionary SHA-256 is `7680a8a77c6617aba27bc9c52d320f451ae7871613a43b5358ac4a68c88d87c0`. Both checksums are verified before installation. The shared text detector remains bundled because it is common to the supported recognition packs. The exact offline coverage remains limited to the pack groups listed above; a language name in the selector is not a guarantee of offline availability.
+
+## LexiLenz 1.0 managed model library
+
+The recognition models and their character dictionaries are stored as separate IndexedDB packs under the `pixlenz-language-packs` database. The `pixlenz` storage and backup-format identifiers are legacy compatibility names retained so existing installations can continue to access saved packs and preferences; they are not user-facing product branding. Users can install, update, back up, restore and delete supported packs inside the LexiLenz Language Manager. Per-pack backups use the `.pixpack` format and include SHA-256 checks for model and dictionary data. Model-pack updates are staged and validated before replacing the installed pack. The bundled text detector, OCR runtime and ONNX Runtime Web files are shared infrastructure and are not language packs.
+
+Starter pack source: https://huggingface.co/x3zvawq/paddleocr-js-onnx/tree/51c2133/ppocr_v5_mobile
+Starter pack licence: Apache License 2.0 (see `LICENSES/Apache-2.0.txt`).

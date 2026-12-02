@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LexiLenz 1.0 Privacy Policy</title>
+  <style>
+    body{font:16px/1.65 Arial,Helvetica,sans-serif;max-width:850px;margin:40px auto;padding:0 20px;color:#25282d}
+    h1,h2{line-height:1.25}h1{font-size:2rem}h2{font-size:1.2rem;margin-top:2rem}
+    p,li{color:#41464d}code{background:#f1f3f5;padding:2px 5px;border-radius:4px}
+  </style>
+</head>
+<body>
+  <h1>LexiLenz 1.0 Privacy Policy</h1>
+  <p><strong>Last updated: December 2, 2026</strong></p>
+  <p>LexiLenz is a Chrome extension that captures a user-selected visible screen region or image, recognizes text, and provides optional search, translation and dictionary features. This policy explains what information LexiLenz processes and when it is shared with third parties.</p>
+
+  <h2>1. Information processed by LexiLenz</h2>
+  <ul>
+    <li><strong>Screen captures and selected images:</strong> When you start an OCR action, LexiLenz captures the visible tab or processes the image you selected from the browser context menu.</li>
+    <li><strong>Recognized text:</strong> Text detected by OCR is displayed in the floating LexiLenz card and held temporarily in the active page. The extension does not save OCR results or screenshots to its own persistent storage.</li>
+    <li><strong>Clipboard:</strong> If Auto-copy is enabled (on by default), recognized text is written to your device clipboard. LexiLenz does not read clipboard contents.</li>
+    <li><strong>Highlighted page text:</strong> When the page-selection translation feature is enabled, LexiLenz reads the text you highlight. It does not need to read or upload the entire page.</li>
+    <li><strong>Writing assist:</strong> When enabled, LexiLenz reads the word being typed in supported editable fields so it can check spelling and offer completions from a dictionary bundled with the extension. This processing happens locally; typed field contents are not sent to LexiLenz or any third party. Words you add to your personal dictionary or choose to ignore are stored in Chrome extension storage.</li>
+    <li><strong>Preferences:</strong> Settings such as theme, target language, selected OCR engine, Writing assist options and shortcut are stored using Chrome extension storage. Chrome may synchronize ordinary preferences through Chrome Sync.</li>
+    <li><strong>OCR.space API key:</strong> If you add one, the key is stored in <code>chrome.storage.local</code> on your browser profile. LexiLenz does not place this key in Chrome Sync or expose it to webpage content scripts.</li>
+  </ul>
+
+  <h2>2. Local OCR</h2>
+  <p>The shared PP-OCR text detector, inference runtime and WebAssembly files are included in the extension. Recognition models and character dictionaries are not bundled; users install only the language packs they need. The Chinese (Simplified and Traditional), English and Japanese starter recognizer and additional script-specific PP-OCRv5 models can be downloaded on demand from pinned Hugging Face repositories and stored in IndexedDB on the device. Downloading a model sends a request for model files and dictionaries only; it does not upload the user’s screenshots or recognized text. Selected images are processed locally when a compatible offline model is installed. When OCR.space is selected, or Auto mode cannot confidently recognize a script locally, the selected image is sent to OCR.space Engine 3 with automatic language detection while Online services is enabled and an API key is configured. Auto mode attempts compatible local recognition first; uncertain local results trigger this fallback.</p>
+
+  <p>The initial English/Chinese/Japanese recognition model is no longer bundled in the extension package. Install the starter model from the Language Manager if you need those scripts offline. Previously downloaded optional script packs remain in the browser's IndexedDB storage when the extension is updated. Model backups are generated locally by the extension; the backup file is downloaded to the location chosen by the user and is not uploaded to PraxWow or GenCraftz.</p>
+
+  <h2>3. Online services and external providers</h2>
+  <p>The <strong>Online services</strong> setting is on by default. This means translation and dictionary features can automatically send the recognized text or highlighted text needed for those features to the providers below. You can turn Online services off at any time in Preferences. When disabled, translation, dictionary lookups and OCR.space requests are paused. Previously downloaded offline model packs remain available locally. Review this disclosure before using LexiLenz with confidential or sensitive text.</p>
+  <ul>
+    <li><strong>Translation:</strong> Recognized text or highlighted text is sent to Google's translation endpoints. MyMemory may be used as a fallback when Google translation endpoints are unavailable. LexiLenz uses the detected source language when available, or a best-effort local script guess for common writing systems; the text sent to MyMemory is limited to 500 UTF-8 bytes per request.</li>
+    <li><strong>Word meaning:</strong> When you select one word or explicitly request a lookup, that word is sent to Google’s dictionary/translation endpoint so LexiLenz can identify it and return a meaning or translated gloss in your chosen target language. If the provider identifies the word as English, LexiLenz may also query Dictionary API for fuller English definitions; those definitions are translated into the selected target language when needed.</li>
+    <li><strong>Language-pack downloads:</strong> When you click Install or Update in the Model Library, LexiLenz downloads the selected ONNX recognition model and character dictionary from the pinned compatible Hugging Face repository. The starter pack (Chinese, English and Japanese) comes from `x3zvawq/paddleocr-js-onnx` at revision `51c2133`; other script packs come from `OllmOne/PP-OCRv5` at revision `c829ee2`. The request contains no screenshot, OCR result or page text. Downloaded files are cached in the extension's IndexedDB storage on your device. Model downloads remain available even if Online services is turned off. In the Language Manager you can back up, restore, update or delete supported packs; deleting a pack removes its stored recognition model and dictionary from the local model database. The shared detector and runtime remain installed because they are used by all packs.</li>
+    <li><strong>OCR.space:</strong> If you select OCR.space, the selected image is sent to OCR.space for recognition. Auto mode may send the image to OCR.space Engine 3 with automatic language detection when local recognition is unavailable, produces no text, or returns an uncertain result, but only when the OCR engine is set to Auto, Online services is enabled and an OCR.space key is configured. OCR.space advertises support for more than 200 languages; actual results depend on its current language coverage and the selected script.</li>
+  </ul>
+  <p>While Online services is enabled, automatic translation runs after OCR. Word-meaning requests are made only when you select a single word or explicitly request a lookup; the lookup word is sent to the dictionary/translation providers, and definitions or glosses are returned in your chosen target language. If the page-selection translation preference is also enabled, highlighted text can be sent for translation when you select it. Online services is enabled by default, but you can turn it off at any time.</p>
+
+  <h2>4. Read aloud</h2>
+  <p>The Read Aloud feature uses the browser's built-in Speech Synthesis capability to speak recognized, edited or translated text. LexiLenz does not send that text to a separate text-to-speech provider. Audio playback uses voices available to the browser or operating system. Reading stops when you close the result card or press Stop.</p>
+
+  <h2>5. Writing assist</h2>
+  <p>Writing assist is an optional local feature for normal text fields, text areas, rich-text editors and the LexiLenz OCR card. The English dictionary and Typo.js spell-checking engine are bundled with the extension, and the feature does not make network requests or upload the contents of the field. It deliberately skips password, email, payment card, one-time-code, URL, phone and other sensitive fields. Autocorrect only applies a small curated list of unambiguous common typos; broader corrections remain suggestions you can accept or ignore. You can turn Writing assist off entirely, or disable suggestions, typo correction or word completions individually, in LexiLenz settings. Personal dictionary and ignored-word entries are kept in Chrome extension storage and are not shared.</p>
+
+  <h2>6. Interface typeface</h2>
+  <p>The LexiLenz settings popup and the on-page Writing assist overlay use the Manrope typeface. The font file is bundled with the extension and loaded locally; LexiLenz does not request it from Google Fonts or any other server. If the font cannot be loaded, the interface falls back to system fonts.</p>
+
+  <h2>7. Search actions</h2>
+  <p>When you explicitly click a search action, LexiLenz sends the search query to the search provider you selected, such as Google, Bing, DuckDuckGo, YouTube or Wikipedia. The right-click “Search … with Google” context-menu action also sends the selected text to Google. The right-click “LexiLenz: translate selected text” action sends the selected text to LexiLenz’s translation providers only when Online services is enabled. The user-initiated search actions are separate from the Online services setting.</p>
+
+  <h2>8. Image context-menu action</h2>
+  <p>When you choose “LexiLenz: read text in this image”, the extension may request the original image from the image's source website to process it at full quality. If that request is unavailable, LexiLenz uses a visible-tab screenshot and crops the selected image area. The resulting image is processed locally by PP-OCR unless OCR.space is selected or Auto mode falls back to OCR.space while Online services is enabled.</p>
+
+  <h2>9. Storage, retention and security</h2>
+  <p>LexiLenz does not operate an account system, analytics service or developer-owned server for OCR content. OCR results and screenshots are not saved by the extension as persistent history. Preferences are stored by Chrome; the OCR.space key is stored locally in the browser profile. Removing the key, clearing extension data or uninstalling the extension removes the extension's local copy.</p>
+  <p>While Online services is enabled, the text, word or image required for the selected feature is transmitted to that provider. Its handling, security and retention are governed by that provider's own privacy policy and terms. Do not send confidential material to an online provider unless you are comfortable with that provider receiving it.</p>
+
+  <h2>10. Permissions and website access</h2>
+  <p>LexiLenz uses access to websites so it can display its selection translator and listen for the optional custom in-page shortcut on pages where Chrome allows content scripts. It only reads highlighted text for the selection-translation feature; it does not use this permission to build a browsing history or analytics profile. Chrome restricts access on browser-internal pages and other protected surfaces.</p>
+
+  <h2>11. Children's privacy</h2>
+  <p>LexiLenz is a general-purpose browser utility and is not designed to collect personal information from children.</p>
+
+  <h2>12. Chrome Web Store User Data Policy</h2>
+  <p>Use of information received from Chrome APIs adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements. LexiLenz uses website content only to deliver its user-facing OCR, selected-text translation and search features. It does not sell user data, use it for advertising, or transfer it for unrelated purposes.</p>
+
+  <h2>13. Changes and contact</h2>
+  <p>This policy may be updated when LexiLenz's features or data practices change. For privacy questions or product support, contact PraxWow through <a href="https://ko-fi.com/praxwow" target="_blank" rel="noopener noreferrer">ko-fi.com/praxwow</a>.</p>
+</body>
+</html>

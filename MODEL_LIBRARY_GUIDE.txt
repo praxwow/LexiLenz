@@ -1,0 +1,48 @@
+LEXILENZ 1.0 — LANGUAGE MANAGER QUICK GUIDE
+
+OPEN IT
+- Click the globe icon in the top-right of LexiLenz settings, or
+- Click "Manage languages" next to OCR language in the Recognition section.
+
+INSTALL A LANGUAGE
+1. Find the language in the list.
+2. Click Install. Progress shows on the button.
+3. When it says "Installed", that language works offline in this browser profile.
+
+Start with "Chinese, English & Japanese" (marked Recommended). Auto-detect uses this
+starter pack for all offline reading, including English.
+
+USE AN INSTALLED LANGUAGE
+- Auto-detect uses the starter pack. To read another script offline (for example
+  Hindi or Tamil), choose that language under OCR language in the Recognition section.
+- The status line under OCR language shows whether the pack you need is installed,
+  with an Install button if it is not.
+
+MANAGE
+- Remove deletes a pack from this browser. You can install it again any time.
+- Update appears only when a newer pinned version of an installed pack is available.
+- The line under the title shows how many packs are installed and the space they use.
+
+ONLINE OCR · OCR.SPACE (collapsed section)
+- Optional API key for scripts that have no offline pack (Bengali, Gujarati,
+  Kannada, Malayalam, Punjabi, Odia and others) and for Auto-detect fallback.
+- "Get a free key" opens the OCR.space sign-up page. "Test" checks recognition.
+
+BACKUP & RESTORE (collapsed section)
+- Save backup exports one installed pack as a .pixpack file.
+- Restore accepts a LexiLenz .pixpack backup and verifies the model and dictionary
+  checksums before installing it.
+- Useful for moving packs to a computer without internet.
+
+IMPORTANT
+- Chinese (Simplified/Traditional), English and Japanese share one starter
+  recognition model and are installed or removed together.
+- The shared text detector, OCR runtime and ONNX Runtime stay installed because all
+  packs use them. They are not listed as language packs.
+- The library contains the starter pack plus 11 optional script packs from the
+  pinned PP-OCRv5 repository.
+- Arbitrary third-party ONNX models cannot be imported. They need a
+  compatible inference adapter and licence review.
+- The Chinese/English/Japanese starter model is an optional download. Install it
+  from the Language Manager to use those scripts offline. Previously downloaded
+  optional script packs remain installed when the extension is updated.
