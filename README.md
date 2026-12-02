@@ -1,5 +1,7 @@
 LexiLenz 1.0
-A Chrome extension for OCR, multilingual translation, word meanings, read-aloud, and offline English writing assistance. Read text from images, understand webpages, and write with confidence.
+Read it. Understand it. Write it.
+
+LexiLenz is a Chrome extension that brings image text recognition, translation, word meanings, read-aloud, and offline English writing assistance into your browser.
 
 It can read text from a screen capture or an image, help you understand selected text on a webpage, and offer spelling and word suggestions while you write.
 Features
