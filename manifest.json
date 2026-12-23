@@ -1,26 +1,25 @@
 {
   "manifest_version": 3,
-  "name": "LexiLenz",
-  "version": "1.0",
-  "description": "Multilingual OCR, translation, dictionary, read aloud and local writing assist.",
+  "name": "LexiLenz – OCR, Translate & Writing Assist",
+  "short_name": "LexiLenz",
+  "version": "1.0.0",
+  "description": "Snip any text on screen to copy, translate or look it up. Plus offline spelling, word completion and typo fixes as you type.",
   "minimum_chrome_version": "116",
   "permissions": [
     "scripting",
     "storage",
+    "unlimitedStorage",
     "contextMenus",
     "offscreen",
     "notifications",
-    "clipboardWrite",
-    "unlimitedStorage"
+    "clipboardWrite"
   ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
+  "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "LexiLenz – capture and understand text",
+    "default_title": "LexiLenz",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -38,12 +37,11 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "<all_urls>"
-      ],
+      "matches": ["<all_urls>"],
       "js": [
         "content/hotkeys.js",
         "vendor/spell/typo.js",
+        "content/assist-engine.js",
         "content/spellassist.js",
         "content/content.js"
       ],
@@ -57,11 +55,10 @@
       "resources": [
         "vendor/spell/en_US.aff",
         "vendor/spell/en_US.dic",
-        "vendor/fonts/manrope-latin.woff2"
+        "vendor/spell/en_GB.dic",
+        "vendor/spell/en_words.txt"
       ],
-      "matches": [
-        "<all_urls>"
-      ]
+      "matches": ["<all_urls>"]
     }
   ]
 }

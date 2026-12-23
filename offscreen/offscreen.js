@@ -1,5 +1,5 @@
 /* =========================================================================
- * LexiLenz 1.0 — managed multilingual OCR runtime
+ * LexiLenz — offline OCR runtime (offscreen document)
  * Recognition models are optional, user-managed IndexedDB packs. The shared
  * detector and inference runtime remain installed with the extension.
  * ========================================================================= */
@@ -106,12 +106,17 @@ async function fetchWithProgress(url, modelKey, kind, cacheMode = 'force-cache')
   const reader = response.body.getReader();
   const chunks = [];
   let received = 0;
+  let lastReport = 0;
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
     chunks.push(value);
     received += value.byteLength;
-    chrome.runtime.sendMessage({ type: 'MODEL_PACK_PROGRESS', modelKey, kind, received, total }).catch(() => {});
+    const now = Date.now();
+    if (now - lastReport > 250) {   // a few progress messages per second, not one per chunk
+      lastReport = now;
+      chrome.runtime.sendMessage({ type: 'MODEL_PACK_PROGRESS', modelKey, kind, received, total }).catch(() => {});
+    }
   }
   const bytes = new Uint8Array(received);
   let offset = 0;
@@ -119,7 +124,16 @@ async function fetchWithProgress(url, modelKey, kind, cacheMode = 'force-cache')
   return bytes.buffer;
 }
 
-async function downloadPack(modelKey, forceUpdate = false) {
+/* One download per pack at a time (settings and an auto-install can overlap). */
+const downloadsInFlight = new Map();
+function downloadPack(modelKey, forceUpdate = false) {
+  if (!downloadsInFlight.has(modelKey)) {
+    downloadsInFlight.set(modelKey, downloadPackNow(modelKey, forceUpdate).finally(() => downloadsInFlight.delete(modelKey)));
+  }
+  return downloadsInFlight.get(modelKey);
+}
+
+async function downloadPackNow(modelKey, forceUpdate) {
   const cfg = MODEL_PACKS[modelKey];
   if (!cfg) throw new Error('Unknown offline language pack.');
   const effectiveRevision = cfg.revision || 'c829ee2';
@@ -213,7 +227,9 @@ async function getService(language) {
   const pack = await idbGet(modelKey);
   if (!pack?.model || !pack?.dict) {
     const label = MODEL_PACKS[modelKey]?.label || 'Selected language';
-    throw new Error(`${label} offline model is not installed. Open LexiLenz Language Manager and install this pack first.`);
+    const error = new Error(`${label} offline model is not installed. Open LexiLenz Language Manager and install this pack first.`);
+    error.missingPack = modelKey;
+    throw error;
   }
   recBuffer = pack.model;
   dictText = pack.dict;
@@ -284,7 +300,7 @@ async function handleOCR(msg) {
     });
     const out = svc.processRecognition(results);
     reply({ text: (out && out.text) || '', confidence: (out && Number.isFinite(out.confidence)) ? out.confidence : 0 });
-  } catch (e) { reply({ error: String((e && e.message) || e) }); }
+  } catch (e) { reply({ error: String((e && e.message) || e), missingPack: e && e.missingPack }); }
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {

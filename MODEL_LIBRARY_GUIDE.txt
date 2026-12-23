@@ -1,4 +1,4 @@
-LEXILENZ 1.0 — LANGUAGE MANAGER QUICK GUIDE
+LEXILENZ 1.0.0 — LANGUAGE MANAGER QUICK GUIDE
 
 OPEN IT
 - Click the globe icon in the top-right of LexiLenz settings, or

@@ -180,7 +180,8 @@
   .wc-light .wc-selbtn:hover{color:#2a2d33;background:rgba(0,0,0,.05);}
 
   /* ---------------- snip overlay ---------------- */
-  .wc-snip{position:fixed;inset:0;cursor:crosshair;user-select:none;z-index:2147483647;}
+  .wc-snip{position:fixed;inset:0;cursor:crosshair;user-select:none;z-index:2147483647;
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
   .wc-snipsel{position:absolute;border:2px solid rgba(255,255,255,.92);border-radius:4px;background:rgba(255,255,255,.06);
     box-shadow:0 0 0 200vmax rgba(8,10,14,.5);}
   .wc-snipsel::after{content:'';position:absolute;inset:-6px;border:1px dashed rgba(255,255,255,.55);border-radius:6px;}
@@ -207,7 +208,6 @@
   let meaningSeq = 0;
   let activeMeaningWord = '';
   let activeResultTab = 'translate';
-  let busy = false;
   let snipActive = false;   // crosshair snip overlay is open
   let selSeq = 0;           // invalidates stale page-selection translation responses
   let selShownText = '';    // text currently shown in the selection popup
@@ -377,7 +377,7 @@
     `;
     ui = { host, shadow, root, lastSel: '' };
     wireCard();
-    try { window.__pixlenzSpellAssist?.attach(q('wcSourceText')); } catch { /* writing assist is optional */ }
+    try { window.__lexiAssist?.attach(q('wcSourceText')); } catch { /* writing assist is optional */ }
     return ui;
   }
 
@@ -568,6 +568,7 @@
   }
 
   async function showSelDlg(rect, text) {
+    if (text.length < 2 || !/\p{L}/u.test(text)) return;   // numbers and symbols need no translation
     ensureUI();
     applyTheme();
     const dlg = q('wcSelDlg');
@@ -579,18 +580,9 @@
       positionSelDlg(rect);
       return;
     }
+    if (!S.onlineServices) { hideSelDlg(); return; }
     dlg.hidden = false;
     setSelSearchTarget(text);
-    if (!S.onlineServices) {
-      selPendingKey = '';
-      q('wcSelDlgText').textContent = 'Online services are off. Turn them on in LexiLenz settings to translate. You can still search this text.';
-      q('wcSelDlgLang').textContent = '';
-      q('wcSelDlgCopy').hidden = true;
-      selShownText = text;
-      selShownDone = true;
-      positionSelDlg(rect);
-      return;
-    }
     selShownText = '';
     selShownDone = false;
     selPendingKey = requestKey;
@@ -624,7 +616,9 @@
           return;
         }
       }
-      displayText += `\n\nAlready in ${toName}. Change “Translate to” in LexiLenz settings to translate it into another language.`;
+      // Text already in the target language: nothing useful to show.
+      hideSelDlg();
+      return;
     }
     q('wcSelDlgText').textContent = displayText;
     q('wcSelDlgCopy').hidden = !succeeded;
@@ -730,7 +724,6 @@
   }
 
   function initPageTranslate(settingsReady) {
-    try { console.info('[LexiLenz] selection translate armed on this page'); } catch { /* ignore */ }
 
     const check = () => {
       try {
@@ -739,6 +732,7 @@
         const picked = readPageSelection();
         if (!picked) { hideSelDlg(); return; }                // deselected → the popup disappears
         if (picked.own) return;                               // selection inside our own UI → leave it alone
+        if (picked.text.length < 2 || !/\p{L}/u.test(picked.text)) { hideSelDlg(); return; }   // numbers, symbols
         // only skip when the selection itself lives inside a field being edited
         const ae = deepActiveElement();
         const node = picked.node;
@@ -912,7 +906,6 @@
 
   async function runOCR(image) {
     showCard(lastRect);
-    busy = true;
     currentText = '';
     originalOcrText = '';
     transSource = null;
@@ -926,7 +919,6 @@
     setStatus('Preparing OCR engine…', { spin: true });
     const t0 = performance.now();
     const res = await sendToBg({ type: 'WEBOCR_RUN', image });
-    busy = false;
     clearTimeout(statusTimer);
     if (res && res.ok) {
       currentText = res.text || '';
@@ -955,7 +947,7 @@
     const text = currentText.trim();
     q('wcSourceText').value = currentText;
     q('wcEditHint').textContent = 'Review or correct the recognized text';
-    q('wcSearchInput').value = text.slice(0, 80);
+    q('wcSearchInput').value = text.replace(/\s+/g, ' ').slice(0, 80);
     hideMeaningSection();
     if (S.onlineServices) {
       scheduleTranslate();
@@ -1216,7 +1208,7 @@
     currentText = q('wcSourceText').value;
     transSource = null; // edited OCR/manual text becomes the active translation source
     q('wcTrLabel').textContent = 'Translate';
-    q('wcSearchInput').value = currentText.trim().slice(0, 300);
+    q('wcSearchInput').value = currentText.trim().replace(/\s+/g, ' ').slice(0, 300);
     q('wcEditHint').textContent = currentText.trim() ? `${currentText.length.toLocaleString()} characters · updating…` : 'Enter or paste text to begin';
     translateSeq++;
     hideMeaningSection();
@@ -1275,14 +1267,11 @@
     clampCard();
   }
 
-  /* Translate a list of English lines into the target language, one by one. */
+  /* Translate English definition lines into the target language in one request. */
   async function translateLines(lines, to) {
-    const out = [];
-    for (const ln of lines) {
-      const r = await sendToBg({ type: 'WEBOCR_TRANSLATE', text: ln, from: 'en', to });
-      out.push(r && r.ok && r.text ? r.text : ln);
-    }
-    return out;
+    if (!lines.length) return [];
+    const r = await sendToBg({ type: 'WEBOCR_TRANSLATE_LINES', lines, from: 'en', to });
+    return r && r.ok && Array.isArray(r.lines) ? r.lines.map((t, i) => t || lines[i]) : lines;
   }
 
   async function doMeaning(word, { activate = false } = {}) {

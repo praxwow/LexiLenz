@@ -1,0 +1,21 @@
+LexiLenz word-frequency list (vendor/spell/en_words.txt)
+
+This file is an adapted work of the English word-frequency data in wordfreq 3.1.1
+by Robyn Speer (https://github.com/rspeer/wordfreq).
+
+Changes made: kept the 30,000 most frequent entries of the "large" English list,
+removed entries not accepted by the bundled en_US or en_GB Hunspell dictionaries
+and a list of offensive terms, restored the capitalisation of proper nouns and
+"I", and dropped the frequency values (line order gives the rank).
+
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+You may share and adapt this file under the terms of that licence, provided you
+give appropriate credit, indicate changes, and distribute your contributions
+under the same licence. This licence applies to the word list only, not to the
+rest of LexiLenz.
+
+wordfreq's data is drawn from sources including Google Books Ngrams, the Leeds
+Internet Corpus, Wikipedia, OpenSubtitles, SUBTLEX, Reddit and Twitter; see the
+wordfreq README for the full list of sources and their terms.

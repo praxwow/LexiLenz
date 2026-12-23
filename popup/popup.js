@@ -68,7 +68,7 @@ function packName(key) {
 function setModelStatus(message, state = '') {
   const el = $('modelPackStatus');
   el.textContent = message;
-  el.className = 'inline-note' + (state ? ' is-' + state : '');
+  el.className = 'status' + (state ? ' is-' + state : '');
 }
 
 /* Main-screen status for the selected OCR language. */
@@ -351,10 +351,13 @@ function saveSettings(patch) {
   return chrome.runtime.sendMessage({ type: 'WEBOCR_SET_SETTINGS', patch }).catch(() => null);
 }
 
-/* (language chips removed — PP-OCR v5 rec model is multilingual: EN/中文/日本語/한국어) */
-
 /* ---- single LexiLenz-owned shortcut recorder ----------------------------- */
-function normKey(k) {
+function normKey(e) {
+  const k = e.key || '';
+  if (/^[a-z0-9]$/i.test(k)) return k.toUpperCase();
+  // Option/AltGr turned the key into a symbol (macOS Option+Shift+A gives "Å"): use the physical key.
+  const code = /^(?:Key([A-Z])|Digit(\d))$/.exec(e.code || '');
+  if (code) return code[1] || code[2];
   if (!k) return '';
   const map = {
     ' ': 'Space', Escape: 'Esc', Enter: 'Enter', Tab: 'Tab',
@@ -368,7 +371,7 @@ function normKey(k) {
 }
 
 function comboFromEvent(e) {
-  const key = normKey(e.key);
+  const key = normKey(e);
   if (!key) return '';
   const mods = [];
   if (e.ctrlKey) mods.push('Ctrl');
@@ -558,7 +561,7 @@ function wire() {
     out.className = 'testout';
     out.textContent = 'testing…';
     await saveSettings({ ocrSpaceKey: $('ocrSpaceKey').value.trim() });
-    const engine = document.querySelector('input[name=engine]:checked').value;
+    const engine = document.querySelector('input[name=engine]:checked')?.value || 'auto';
     const isApi = engine === 'ocrspace';
     const type = isApi ? 'WEBOCR_TEST_KEY' : 'WEBOCR_RUN';
     if (!isApi) out.textContent = 'testing… (first run loads the AI models)';
@@ -595,8 +598,37 @@ function wire() {
     updateWritingAssistUI();
     saveSettings({ spellAssist: $('spellAssist').checked });
   });
-  ['spellSuggest', 'spellAutoCorrect', 'spellAutoComplete'].forEach(id => {
+  ['spellSuggest', 'spellAutoCorrect', 'spellAutoComplete', 'spellLearn'].forEach(id => {
     $(id).addEventListener('change', () => saveSettings({ [id]: $(id).checked }));
+  });
+  $('spellLanguage').addEventListener('change', () => saveSettings({ spellLanguage: $('spellLanguage').value }));
+  $('siteAssist').addEventListener('change', () => {
+    const host = $('siteName').textContent;
+    const sites = new Set(disabledSites);
+    if ($('siteAssist').checked) sites.delete(host); else sites.add(host);
+    disabledSites = Array.from(sites).slice(-200);
+    saveSettings({ spellDisabledSites: disabledSites });
+  });
+  $('wordsToggle').addEventListener('click', () => {
+    const open = $('wordsPanel').hidden;
+    $('wordsPanel').hidden = !open;
+    $('wordsToggle').setAttribute('aria-expanded', String(open));
+  });
+  $('wordsList').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-remove]');
+    if (!btn) return;
+    await chrome.runtime.sendMessage({ type: 'ASSIST_WORD', op: 'remove', word: btn.dataset.remove });
+    refreshWords();
+  });
+  $('clearLearned').addEventListener('click', async () => {
+    if (!confirm('Forget what LexiLenz learned from your typing? Added and ignored words are kept.')) return;
+    await chrome.runtime.sendMessage({ type: 'ASSIST_CLEAR', what: 'learned' });
+    refreshWords();
+  });
+  $('clearWords').addEventListener('click', async () => {
+    if (!confirm('Remove all added and ignored words?')) return;
+    await chrome.runtime.sendMessage({ type: 'ASSIST_CLEAR', what: 'words' });
+    refreshWords();
   });
   $('changeShortcut').addEventListener('click', () => {
     if (shortcutRecording) cancelShortcutRecording();
@@ -607,12 +639,41 @@ function wire() {
 function updateWritingAssistUI() {
   const enabled = $('spellAssist').checked;
   $('writingAssistOptions').classList.toggle('is-disabled', !enabled);
-  ['spellSuggest', 'spellAutoCorrect', 'spellAutoComplete'].forEach(id => {
+  ['spellSuggest', 'spellAutoCorrect', 'spellAutoComplete', 'spellLearn', 'spellLanguage', 'siteAssist', 'wordsToggle'].forEach(id => {
     $(id).disabled = !enabled;
   });
 }
 
+let disabledSites = [];
+
+/* "Use on this site" switch for the active tab. */
+async function initSiteToggle() {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const url = tab && tab.url ? new URL(tab.url) : null;
+    if (!url || !/^https?:$/.test(url.protocol)) return;
+    $('siteName').textContent = url.hostname;
+    $('siteAssist').checked = !disabledSites.includes(url.hostname);
+    $('siteRow').hidden = false;
+  } catch { /* no active web page */ }
+}
+
+/* Added / ignored words and a summary of learned usage. */
+async function refreshWords() {
+  const data = await chrome.runtime.sendMessage({ type: 'ASSIST_GET' }).catch(() => null);
+  if (!data || !data.ok) { $('wordsSummary').textContent = 'Unavailable'; return; }
+  const learnedCount = Object.keys(data.learned?.u || {}).length;
+  const parts = [];
+  if (data.personal.length) parts.push(`${data.personal.length} added`);
+  if (data.ignored.length) parts.push(`${data.ignored.length} ignored`);
+  if (learnedCount) parts.push(`${learnedCount.toLocaleString()} learned`);
+  $('wordsSummary').textContent = parts.join(' · ') || 'None yet';
+  const chip = (word, kind) => `<span class="chip ${kind}" title="${kind === 'ignored' ? 'Ignored' : 'Added'}">${safeText(word)}<button type="button" data-remove="${safeText(word)}" aria-label="Remove ${safeText(word)}">×</button></span>`;
+  $('wordsList').innerHTML = data.personal.map(w => chip(w, 'added')).join('') + data.ignored.map(w => chip(w, 'ignored')).join('');
+}
+
 (async function init() {
+  $('ver').textContent = `Version ${chrome.runtime.getManifest().version}`;
   const s = await loadSettings();
 
   document.querySelectorAll('input[name=engine]').forEach(r => { r.checked = r.value === s.engine; });
@@ -630,17 +691,20 @@ function updateWritingAssistUI() {
   $('spellSuggest').checked = s.spellSuggest !== false;
   $('spellAutoCorrect').checked = s.spellAutoCorrect !== false;
   $('spellAutoComplete').checked = s.spellAutoComplete !== false;
+  $('spellLearn').checked = s.spellLearn !== false;
+  $('spellLanguage').value = ['en-US', 'en-GB'].includes(s.spellLanguage) ? s.spellLanguage : 'auto';
+  disabledSites = Array.isArray(s.spellDisabledSites) ? s.spellDisabledSites : [];
   updateWritingAssistUI();
 
   $('targetLang').innerHTML = TRANSLATE_TARGETS.map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
   $('targetLang').value = s.targetLang || 'en';
 
-  await refreshModelStatus();
   shortcutValue = String(s.customSnip || 'Alt+Shift+A').trim() || 'Alt+Shift+A';
   renderShortcut();
   wire();
-
-  try { $('ver').textContent = 'Version 1.0 · Managed Model Library'; } catch {}
+  initSiteToggle();
+  refreshWords();
+  refreshModelStatus();
 })();
 
 function applyTheme(theme) {
@@ -648,7 +712,7 @@ function applyTheme(theme) {
 }
 
 function updateOnlineUI(enabled) {
-  $('onlineState').textContent = enabled ? 'Enabled' : 'Disabled';
+  $('onlineState').textContent = enabled ? 'Translation, meanings and OCR.space fallback' : 'Off · only offline features work';
   $('onlineDisclosure').classList.toggle('is-disabled', !enabled);
   $('onlineDisclosureText').textContent = enabled
     ? 'Online services allow LexiLenz to send recognized or highlighted text to translation providers, selected words to dictionary/translation services, and images to OCR.space when cloud OCR is selected or local OCR needs fallback. Meaning lookups use your chosen target language. You can disable online services at any time; local OCR packs continue to work.'

@@ -12,18 +12,20 @@
 
   async function refresh() {
     try {
-      let v;
-      try { v = await chrome.storage.sync.get(DEF); }
-      catch { v = await chrome.storage.local.get(DEF); }
-      cache = { ...DEF, ...v };
+      cache = { ...DEF, ...(await chrome.storage.sync.get(DEF)) };
       if (!String(cache.customSnip || '').trim()) cache.customSnip = DEF.customSnip;
     } catch { /* keep defaults */ }
   }
-  chrome.storage.onChanged.addListener(() => refresh());
+  chrome.storage.onChanged.addListener((changes, area) => { if (area === 'sync' && 'customSnip' in changes) refresh(); });
   refresh();
 
   /* Same normalisation as the popup recorder so strings always match. */
-  function normKey(k) {
+  function normKey(e) {
+    const k = e.key || '';
+    if (/^[a-z0-9]$/i.test(k)) return k.toUpperCase();
+    // Option/AltGr turned the key into a symbol (macOS Option+Shift+A gives "Å"): use the physical key.
+    const code = /^(?:Key([A-Z])|Digit(\d))$/.exec(e.code || '');
+    if (code) return code[1] || code[2];
     if (!k) return '';
     const map = {
       ' ': 'Space', 'Escape': 'Esc', 'Enter': 'Enter', 'Tab': 'Tab',
@@ -37,7 +39,7 @@
   }
 
   function comboFromEvent(e) {
-    const key = normKey(e.key);
+    const key = normKey(e);
     if (!key) return '';
     const mods = [];
     if (e.ctrlKey) mods.push('Ctrl');
@@ -47,9 +49,7 @@
     return mods.concat([key]).join('+');
   }
 
-  // All frames receive the content script; only the top frame should fire the shortcut.
-  if (window !== window.top) return;
-
+  // Runs in every frame, so the shortcut also works while typing inside embedded editors.
   window.addEventListener('keydown', e => {
     if (e.repeat) return;
     if (!cache.customSnip) return;
