@@ -69,7 +69,7 @@ See [MODEL_LIBRARY_GUIDE.txt](MODEL_LIBRARY_GUIDE.txt) for installing, updating,
 
 LexiLenz is not on the Chrome Web Store yet.
 
-1. [Download the ZIP](https://github.com/praxwow/LexiLenz/archive/refs/heads/main.zip) (or use **Code → Download ZIP** above) and unzip it, or clone this repository.
+1. Download **LexiLenz-1.0.0.zip** from the [latest release](https://github.com/praxwow/LexiLenz/releases/latest) and unzip it, or clone this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the folder that contains `manifest.json`.
 4. Pin LexiLenz to the toolbar.
