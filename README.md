@@ -106,4 +106,4 @@ LexiLenz keeps no history of screenshots, recognised text or typed text. Full de
 
 LexiLenz's own code is released under the [MIT licence](LICENSE). It bundles PaddleOCR.js (MIT), ONNX Runtime Web (MIT), the PP-OCRv5 text detector (Apache-2.0), Typo.js (BSD-3-Clause), Hunspell English dictionaries from SCOWL, a word list derived from wordfreq (CC BY-SA 4.0) and the Manrope typeface (OFL). See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) and the [LICENSES](LICENSES/) folder.
 
-Made by PraxWow at [GenCraftz](https://gencraftz.blogspot.com/). Feedback: [GenCraftz feedback page](https://gencraftz.blogspot.com/p/feedback.html) · Support: [Ko-fi](https://ko-fi.com/praxwow)
+Made by [PraxWow](https://www.praxwow.com/). Feedback: [PraxWow feedback page](https://www.praxwow.com/p/feedback.html) · Support: [Ko-fi](https://ko-fi.com/praxwow)
